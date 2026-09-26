@@ -14,4 +14,13 @@ public class Menu {
     public String getName() { return name; }
     public double getPrice() { return price; }
     public boolean isAvailable() { return available; }
+    @Override
+    public String toString() {
+        return "Menu{" +
+                "name='" + name + '\'' +
+                ", price=" + price +
+                ", available=" + available +
+                '}';
+    }
 }
+

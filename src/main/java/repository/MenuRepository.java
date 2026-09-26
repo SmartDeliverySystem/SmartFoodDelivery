@@ -1,5 +1,4 @@
 package repository;
-
 import domain.Menu;
 import java.io.InputStream;
 import java.io.IOException;
@@ -7,8 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
-public class MenuRepository {
+public class MenuRepository
+{
     private final String fileName = "menu.properties";
+
 
     public List<Menu> getAllMenuItems() {
         List<Menu> menuItems = new ArrayList<>();

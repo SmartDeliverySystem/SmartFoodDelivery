@@ -11,4 +11,12 @@ public class Restaurant {
 
     public String getName() { return name; }
     public boolean isOpen() { return isOpen; }
+    @Override
+    public String toString() {
+        return "Restaurant{" +
+                "name'" + name + '\'' +
+                ", isOpen" +
+                '}';
+
+    }
 }
