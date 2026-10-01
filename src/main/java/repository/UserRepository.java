@@ -1,12 +1,9 @@
 package repository;
-
 import java.io.InputStream;
 import java.io.IOException;
 import java.util.Properties;
-
 public class UserRepository {
     private final String fileName = "users.properties";
-
     public String getPasswordByEmail(String email) {
         Properties properties = new Properties();
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
