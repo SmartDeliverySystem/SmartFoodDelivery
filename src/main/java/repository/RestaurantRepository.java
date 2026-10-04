@@ -21,10 +21,19 @@ public class RestaurantRepository {
             }
             properties.load(inputStream);
 
-            for (String restaurantName : properties.stringPropertyNames()) {
-                String state = properties.getProperty(restaurantName);
+            for (String restaurantName : properties.stringPropertyNames())
+            {
+                String value = properties.getProperty(restaurantName);
+                if (value != null) {
+                    String[] parts = value.split(",");
+                    String state = parts[0].trim();
+                    String deliveryZone = parts.length > 1 ? parts[1].trim() : "";
+                    boolean isOpen = state.equalsIgnoreCase("open");
+                    restaurants.add(new Restaurant(restaurantName, isOpen, deliveryZone));
+                }
+               /** String state = properties.getProperty(restaurantName);
                 boolean isOpen = state != null && state.equalsIgnoreCase("open");
-                restaurants.add(new Restaurant(restaurantName, isOpen));
+                restaurants.add(new Restaurant(restaurantName, isOpen));**/
             }
         } catch (IOException e) {
             System.err.println("Error reading restaurants file: " + e.getMessage());
