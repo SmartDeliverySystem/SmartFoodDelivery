@@ -157,12 +157,15 @@ public class Main {
 
         OrderItem orderItem =
                 new OrderItem(selectedItem, quantity);
+        scanner.nextLine();
 
+        System.out.print("Enter delivery address: ");
+        String deliveryAddress = scanner.nextLine();
         Order order =
                 new Order(
                         email,
                         selectedRestaurant,
-                        "Jabal Al-Shamali"
+                        deliveryAddress
                 );
 
         order.additems(orderItem);
@@ -172,10 +175,6 @@ public class Main {
         // Delivery Address
 
 
-        scanner.nextLine();
-
-        System.out.print("Enter delivery address: ");
-        String deliveryAddress = scanner.nextLine();
 
 
         // =========================
