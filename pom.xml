@@ -17,10 +17,11 @@
             <!-- JUnit 5 للـ Unit Testing -->
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter</artifactId>
-                <version>5.10.0</version>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>6.1.3</version>
                 <scope>test</scope>
             </dependency>
+
         </dependencies>
 
 </project>
