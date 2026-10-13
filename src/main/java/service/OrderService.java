@@ -27,10 +27,10 @@ public class OrderService
     {
 
         // 1. Check if restaurant is open
-        if (!restaurant.isOpen()) {
+        if (!restaurant.isOpen())
+        {
             throw new IllegalArgumentException("The restaurant is closed");
         }
-
         // 2. Check if order is empty
         if (order.getItems() == null || order.getItems().isEmpty()) {
             throw new IllegalArgumentException("Order cannot be empty");
@@ -65,7 +65,8 @@ public class OrderService
             );
         }
         // 5. Check minimum order value
-        if (order.calculateTotal() < MIN_ORDER_VALUE) {
+        if (order.calculateTotal() < MIN_ORDER_VALUE)
+        {
             throw new IllegalArgumentException(
                     "Order total is below minimum value");
         }
