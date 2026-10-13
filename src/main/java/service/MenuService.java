@@ -7,11 +7,9 @@ import java.util.stream.Collectors;
 
 public class MenuService {
     private final MenuRepository menuRepository;
-
     public MenuService(MenuRepository menuRepository) {
         this.menuRepository = menuRepository;
     }
-
     // 1. الدالة القديمة (التي تحل الخطأ المباشر وتسترجع كل الوجبات المتاحة)
     public List<Menu> getAvailableMenuItems() {
         return menuRepository.getAllMenuItems().stream()
