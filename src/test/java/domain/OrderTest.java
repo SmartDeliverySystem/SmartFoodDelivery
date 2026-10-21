@@ -32,7 +32,8 @@ class OrderTest {
         i.additems(r);
         i.additems(re);
         i.additems(rr);
-        assertEquals(225.0,i.calculateTotal());
+        double actualTotal = i.calculateTotal();
+        assertEquals(225.0,actualTotal);
     }
 
     @Test
@@ -58,28 +59,80 @@ class OrderTest {
         i.additems(rm);
 
         List<OrderItem> expectedItems = List.of(r, rb, rm);
+        List<OrderItem> actualItems = i.getItems();
 
-        assertEquals(expectedItems, i.getItems());
+        assertEquals(expectedItems, actualItems);
     }
 
     @Test
     void getStatus() {
         Restaurant e = new Restaurant("noor", true, "awarta");
         Order i = new Order("walee@gmail.com", e, "123");
-        assertEquals(OrderStatus.PENDING,i.getStatus());
+        OrderStatus actualStatus = i.getStatus();
+        assertEquals(OrderStatus.PENDING,actualStatus);
     }
 
     @Test
     void getCustomerEmail() {
         Restaurant e = new Restaurant("noor", true, "awarta");
         Order i = new Order("walee@gmail.com", e, "123");
-        assertEquals("walee@gmail.com",i.getCustomerEmail());
+        String actualEmail = i.getCustomerEmail();
+        assertEquals("walee@gmail.com",actualEmail);
     }
 
     @Test
     void getdeliveryAddress() {
         Restaurant e = new Restaurant("noor", true, "awarta");
         Order i = new Order("walee@gmail.com", e, "123");
-        assertEquals("123",i.getdeliveryAddress());
+        String actualAddress = i.getdeliveryAddress();
+        assertEquals("123",actualAddress);
+    }
+    @Test
+    void assignDriver() {
+        Restaurant e = new Restaurant("noor", true, "awarta");
+        Order order = new Order("walee@gmail.com", e, "123");
+        Driver driver = new Driver("Sami", null, "Available", 2.0, 10.0);
+
+        order.assignDriver(driver);
+
+        assertEquals(driver, order.getAssignedDriver());
+        assertEquals("Busy", driver.get_status());
+    }
+
+    @Test
+    void getAssignedDriver() {
+        Restaurant e = new Restaurant("noor", true, "awarta");
+        Order order = new Order("walee@gmail.com", e, "123");
+        Driver driver = new Driver("Sami", null, "Available", 2.0, 10.0);
+        order.assignDriver(driver);
+
+        Driver actualDriver = order.getAssignedDriver();
+
+        assertEquals(driver, actualDriver);
+    }
+
+    @Test
+    void addObserver() {
+        Restaurant e = new Restaurant("noor", true, "awarta");
+        Order order = new Order("walee@gmail.com", e, "123");
+        final boolean[] isNotified = {false};
+
+        order.addObserver(message -> isNotified[0] = true);
+        order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+
+        assertTrue(isNotified[0]);
+    }
+
+    @Test
+    void notifyObservers() {
+        Restaurant e = new Restaurant("noor", true, "awarta");
+        Order order = new Order("walee@gmail.com", e, "123");
+        Driver driver = new Driver("Sami", null, "Available", 2.0, 10.0);
+        final boolean[] isNotified = {false};
+
+        order.addObserver(message -> isNotified[0] = true);
+        order.assignDriver(driver);
+
+        assertTrue(isNotified[0]);
     }
 }
