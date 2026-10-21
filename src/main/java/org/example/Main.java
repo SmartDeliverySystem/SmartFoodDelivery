@@ -4,13 +4,17 @@ import domain.Menu;
 import domain.Order;
 import domain.OrderItem;
 import domain.Restaurant;
+import repository.DriverRepository;
 import repository.MenuRepository;
 import repository.RestaurantRepository;
 import repository.UserRepository;
 import service.AuthService;
+import service.DeliveryAssignmentService;
 import service.MenuService;
 import service.OrderService;
 import service.RestaurantService;
+import observer.CustomerNotificationService;
+import strategy.NearestDriverStrategy;
 
 import java.util.List;
 import java.util.Scanner;
@@ -28,18 +32,15 @@ public class Main {
 
         // Initialize services
         AuthService authService = new AuthService(userRepository);
-        RestaurantService restaurantService =
-                new RestaurantService(restaurantRepository);
-        MenuService menuService =
-                new MenuService(menuRepository);
+        RestaurantService restaurantService = new RestaurantService(restaurantRepository);
+        MenuService menuService = new MenuService(menuRepository);
 
         System.out.println("=== Smart Food Delivery System ===");
 
-
-        // US1.1 Login
-
-
-        System.out.println("--- US1.1 Login ---");
+        // =========================
+        // User Authentication
+        // =========================
+        System.out.println("\n--- User Login ---");
 
         System.out.print("Enter Email: ");
         String email = scanner.nextLine();
@@ -55,15 +56,12 @@ public class Main {
 
         System.out.println("Login Success!\n");
 
+        // =========================
+        // Available Restaurants
+        // =========================
+        System.out.println("--- Available Open Restaurants ---");
 
-
-        // US1.2 Available Restaurants
-
-
-        System.out.println("--- US1.2 Available Open Restaurants ---");
-
-        List<Restaurant> openRestaurants =
-                restaurantService.getOpenRestaurants();
+        List<Restaurant> openRestaurants = restaurantService.getOpenRestaurants();
 
         if (openRestaurants.isEmpty()) {
             System.out.println("No open restaurants available.");
@@ -72,11 +70,8 @@ public class Main {
         }
 
         int number = 1;
-
         for (Restaurant restaurant : openRestaurants) {
-            System.out.println(
-                    number + ". " + restaurant.getName()
-            );
+            System.out.println(number + ". " + restaurant.getName());
             number++;
         }
 
@@ -84,22 +79,15 @@ public class Main {
         int restaurantChoice = scanner.nextInt();
 
         // Get selected restaurant
-        Restaurant selectedRestaurant =
-                openRestaurants.get(restaurantChoice - 1);
+        Restaurant selectedRestaurant = openRestaurants.get(restaurantChoice - 1);
+        System.out.println("\nYou selected: " + selectedRestaurant.getName());
 
-        System.out.println(
-                "\nYou selected: " + selectedRestaurant.getName()
-        );
+        // =========================
+        // Available Menu Items
+        // =========================
+        System.out.println("\n--- Available Menu Items ---");
 
-
-
-        // US1.3 Available Menu Items
-
-
-        System.out.println("\n--- US1.3 Available Menu Items ---");
-
-        List<Menu> availableMenu =
-                menuService.getAvailableMenuItems();
+        List<Menu> availableMenu = menuService.getAvailableMenuItems();
 
         if (availableMenu.isEmpty()) {
             System.out.println("No available items.");
@@ -108,148 +96,104 @@ public class Main {
         }
 
         number = 1;
-
-        // First: display ALL menu items
         for (Menu item : availableMenu) {
-
-            System.out.printf(
-                    "%d. %s | Price: $%.2f%n",
-                    number,
-                    item.getName(),
-                    item.getPrice()
-            );
-
+            System.out.printf("%d. %s | Price: $%.2f%n", number, item.getName(), item.getPrice());
             number++;
         }
 
-
-
         // Choose Menu Item
-
-
         System.out.print("Choose item: ");
         int itemChoice = scanner.nextInt();
 
-        Menu selectedItem =
-                availableMenu.get(itemChoice - 1);
-
-        System.out.println(
-                "You selected: " + selectedItem.getName()
-        );
-
-
+        Menu selectedItem = availableMenu.get(itemChoice - 1);
+        System.out.println("You selected: " + selectedItem.getName());
 
         // Enter Quantity
-
-
-        System.out.print(
-                "Enter quantity for "
-                        + selectedItem.getName()
-                        + ": "
-        );
-
+        System.out.print("Enter quantity for " + selectedItem.getName() + ": ");
         int quantity = scanner.nextInt();
 
-
-
-        // Sprint 2 - Create Order
-
-
-        OrderItem orderItem =
-                new OrderItem(selectedItem, quantity);
-        scanner.nextLine();
+        // =========================
+        // Create Order
+        // =========================
+        OrderItem orderItem = new OrderItem(selectedItem, quantity);
+        scanner.nextLine(); // Clear buffer
 
         System.out.print("Enter delivery address: ");
         String deliveryAddress = scanner.nextLine();
-        Order order =
-                new Order(
-                        email,
-                        selectedRestaurant,
-                        deliveryAddress
-                );
 
+        Order order = new Order(email, selectedRestaurant, deliveryAddress);
         order.additems(orderItem);
 
-
-
-        // Delivery Address
-
-
-
-
         // =========================
-        // Sprint 2 - Check Order
+        // Validate Order
         // =========================
-
-        OrderService orderService =
-                new OrderService(
-                        order,
-                        selectedRestaurant,
-                        deliveryAddress
-                );
+        OrderService orderService = new OrderService(order, selectedRestaurant, deliveryAddress);
+        boolean isOrderValid = false;
 
         try {
-
             orderService.checkOrder();
+            isOrderValid = true;
 
             System.out.println("\nOrder is valid!");
-
-            System.out.println(
-                    "Item: " + selectedItem.getName()
-            );
-
-            System.out.println(
-                    "Quantity: " + quantity
-            );
-
-            System.out.println(
-                    "Total: $" + order.calculateTotal()
-            );
-
-            System.out.println(
-                    "Status: " + order.getStatus()
-            );
+            System.out.println("Item: " + selectedItem.getName());
+            System.out.println("Quantity: " + quantity);
+            System.out.println("Total: $" + order.calculateTotal());
+            System.out.println("Status: " + order.getStatus());
 
         } catch (IllegalArgumentException e) {
-
-            System.out.println(
-                    "\nOrder rejected: "
-                            + e.getMessage()
-            );
-
+            System.out.println("\nOrder rejected: " + e.getMessage());
         }
 
+        // =========================
+        // Cancel Order Option
+        // =========================
+        if (isOrderValid) {
+            System.out.print("\nDo you want to cancel the order? (yes/no): ");
+            String cancel = scanner.nextLine();
+
+            if (cancel.equalsIgnoreCase("yes")) {
+                try {
+                    orderService.cancelOrder();
+                    System.out.println("Order cancelled successfully.");
+                    System.out.println("Status: " + order.getStatus());
+                    isOrderValid = false; // تم إلغاء الطلب
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Cannot cancel order: " + e.getMessage());
+                }
+            }
+        }
 
         // =========================
-        // Sprint 2 - Cancel Order
+        // Driver Assignment & Real-time Notifications
         // =========================
+        if (isOrderValid && order.getStatus() != domain.OrderStatus.CANCELLED) {
+            System.out.println("\n--- Driver Assignment & Order Tracking ---");
 
-        System.out.print(
-                "\nDo you want to cancel the order? (yes/no): "
-        );
+            // 1. تسجيل الزبون في نظام الإشعارات (Observer Pattern)
+            CustomerNotificationService notificationService = new CustomerNotificationService(order.getCustomerEmail());
+            order.addObserver(notificationService);
 
-        String cancel = scanner.nextLine();
+            // 2. تعيين السائق (النظام يحدد الاستراتيجية تلقائياً بناءً على معايير الطلب)
+            DriverRepository driverRepository = new DriverRepository();
+            DeliveryAssignmentService assignmentService = new DeliveryAssignmentService(driverRepository);
 
-        if (cancel.equalsIgnoreCase("yes")) {
+            // شرط النظام: إذا كان إجمالي الطلب أكثر من 50$ يختار أسرع سائق، وإلا يختار أقرب سائق
+            strategy.DriverSelectionStrategy strategy;
+            if (order.calculateTotal() > 50.0) {
+                strategy = new strategy.FastestDriverStrategy();
+            } else {
+                strategy = new NearestDriverStrategy();
+            }
 
-            try {
+            boolean driverAssigned = assignmentService.assignDriver(order, strategy);
 
-                orderService.cancelOrder();
+            if (driverAssigned) {
+                System.out.println("Assigned Driver Name: " + order.getAssignedDriver().getName());
 
-                System.out.println(
-                        "Order cancelled successfully."
-                );
-
-                System.out.println(
-                        "Status: " + order.getStatus()
-                );
-
-            } catch (IllegalArgumentException e) {
-
-                System.out.println(
-                        "Cannot cancel order: "
-                                + e.getMessage()
-                );
+                // 3. إرسال إشعارات تغيير حالة الطلب
+                System.out.println("\n--- Order Updates ---");
+                order.setStatus(domain.OrderStatus.OUT_FOR_DELIVERY);
+                order.setStatus(domain.OrderStatus.DELIVERED);
             }
         }
 

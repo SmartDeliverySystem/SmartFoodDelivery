@@ -14,7 +14,11 @@ class OrderStatusTest {
 
     @Test
     void valueOf() {
-        assertEquals(OrderStatus.PENDING, OrderStatus.valueOf("PENDING"));
-        assertEquals(OrderStatus.DELIVERED, OrderStatus.valueOf("DELIVERED"));
+        String pendingName = "PENDING";
+        OrderStatus pendingStatus = OrderStatus.valueOf(pendingName);
+        assertEquals(OrderStatus.PENDING, pendingStatus);
+        String deliveredName = "DELIVERED";
+        OrderStatus deliveredStatus = OrderStatus.valueOf(deliveredName);
+        assertEquals(OrderStatus.DELIVERED, deliveredStatus);
     }
 }
