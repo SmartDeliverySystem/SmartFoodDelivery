@@ -32,8 +32,9 @@ class OrderTest {
         i.additems(r);
         i.additems(re);
         i.additems(rr);
+        i.setDeliveryFee(5);
         double actualTotal = i.calculateTotal();
-        assertEquals(225.0,actualTotal);
+        assertEquals(230.0,actualTotal);
     }
 
     @Test

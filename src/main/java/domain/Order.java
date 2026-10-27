@@ -1,6 +1,9 @@
 package domain;
 
 import observer.NotificationObserver;
+import payment.PaymentStatus;
+import service.DeliveryCostService;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,9 +13,10 @@ public class Order {
     private List<OrderItem> items;
     private OrderStatus status;
     private String deliveryAddress;
-
+private double deliveryFee;
     // === إضافات Sprint 3 (Driver & Notifications) ===
     private Driver assignedDriver;
+    private PaymentStatus paymentStatus;
     private final List<NotificationObserver> observers = new ArrayList<>();
 
     public Order(String CustomerEmail, Restaurant restaurant, String deliveryAddress) {
@@ -32,8 +36,11 @@ public class Order {
         for (OrderItem item : items) {
             sum += item.getTotal();
         }
+        sum+=getDeliveryFee();
+
         return sum;
     }
+
 
     public void setStatus(OrderStatus status) {
         this.status = status;
@@ -62,4 +69,21 @@ public class Order {
     public OrderStatus getStatus() { return status; }
     public String getCustomerEmail() { return CustomerEmail; }
     public String getdeliveryAddress() { return deliveryAddress; }
+    public void setDeliveryFee(double deliveryFee)
+    {
+        this.deliveryFee=deliveryFee;
+    }
+    public double getDeliveryFee()
+    {
+        return deliveryFee;
+    }
+public void SetpaymentStatus(PaymentStatus paymentStatus)
+{
+    this.paymentStatus=paymentStatus;
+}
+public PaymentStatus getpaymentStatus()
+{
+    return paymentStatus;
+}
+
 }
