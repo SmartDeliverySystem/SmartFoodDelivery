@@ -81,5 +81,38 @@ public class OrderService
        else
            throw new IllegalArgumentException("Cancellation is not permitted");
     }
+   public void UpdateStatus(Order order,OrderStatus newStatus)
+    {
+        OrderStatus current =order.getStatus();
+        if(current==OrderStatus.DELIVERED)
+        {
+            throw new IllegalArgumentException("Delivered orders cannot be modified");
+        }
+        boolean validTransition=false;
+
+        switch(current)
+        {
+            case PENDING : if(newStatus==OrderStatus.CONFIRMED) validTransition = true;
+               break;
+
+            case CONFIRMED : if(newStatus==OrderStatus.PREPARING) validTransition = true;
+                   break;
+            case PREPARING : if(newStatus==OrderStatus.READY) validTransition = true ;
+                    break;
+
+            case READY : if(newStatus==OrderStatus.OUT_FOR_DELIVERY) validTransition = true;
+                break;
+            case OUT_FOR_DELIVERY : if(newStatus==OrderStatus.DELIVERED) validTransition = true;
+                     break;
+
+            default:   validTransition = false;
+        }
+        if (!validTransition) {
+            throw new IllegalArgumentException(
+                    "Cannot change status from " + current + " to " + newStatus
+            );
+        }
+        order.setStatus(newStatus);
+    }
 
 }

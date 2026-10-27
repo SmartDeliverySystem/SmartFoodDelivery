@@ -6,6 +6,7 @@ import domain.Restaurant;
 import domain.Order;
 import domain.OrderItem;
 import service.OrderService;
+import domain.OrderStatus;
 public class OrderServiceTest
 {
     @Test
@@ -192,6 +193,58 @@ assertTrue(total<10.0);
         assertThrows(
                 IllegalArgumentException.class,
                 () -> service.checkOrder()
+        );
+    }
+    @Test
+    void UpdateStatus()
+    {
+        Menu menu = new Menu("Pizza", 20.0, true, "Elite");
+        Restaurant restaurant = new Restaurant("Elite", true, "Nablus");
+        Order order = new Order(
+                "qais@example.com",
+                restaurant,
+                "jenin"
+        );
+        OrderItem item = new OrderItem(menu, 1);
+        order.additems(item);
+        OrderService service = new OrderService(
+                order,
+                restaurant,
+                "jenin"
+        );
+
+        order.setStatus(OrderStatus.DELIVERED);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.UpdateStatus(order,OrderStatus.PENDING)
+        );
+        order.setStatus(OrderStatus.PENDING);
+        service.UpdateStatus(order,OrderStatus.CONFIRMED);
+        OrderStatus actual=order.getStatus();
+        assertEquals(OrderStatus.CONFIRMED,actual);
+
+    }
+    @Test
+    void InValidTransition()
+    {
+        Menu menu = new Menu("Pizza", 20.0, true, "Elite");
+        Restaurant restaurant = new Restaurant("Elite", true, "Nablus");
+        Order order = new Order(
+                "qais@example.com",
+                restaurant,
+                "jenin"
+        );
+        OrderItem item = new OrderItem(menu, 1);
+        order.additems(item);
+        OrderService service = new OrderService(
+                order,
+                restaurant,
+                "jenin"
+        );
+        order.setStatus(OrderStatus.CONFIRMED);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.UpdateStatus(order,OrderStatus.READY)
         );
     }
 
