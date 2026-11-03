@@ -1,5 +1,7 @@
 package observer;
 
+import service.EmailSender;
+
 public class CustomerNotificationService implements NotificationObserver {
     private final String customerEmail;
 
@@ -9,7 +11,11 @@ public class CustomerNotificationService implements NotificationObserver {
 
     @Override
     public void update(String message) {
-        // طباعة الإشعار محلياً على الكونسول فقط
+        // 1. إشعار الكونسول
         System.out.println("[CONSOLE NOTIFICATION] Notification sent to " + customerEmail + ": " + message);
+
+        // 2. إرسال إيميل حقيقي عبر Jakarta
+        String subject = "Smart Food Delivery - Order Update";
+        EmailSender.sendEmail(customerEmail, subject, message);
     }
 }

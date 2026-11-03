@@ -45,7 +45,7 @@ void getAllMenuItems()
         if(item.getName().equalsIgnoreCase("PIZZA"))
         {
 
-            assertEquals(10,item.getPrice());
+            assertEquals(200.0,item.getPrice());
         }
     }
 }

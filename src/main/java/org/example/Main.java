@@ -1,30 +1,18 @@
 package org.example;
 
-import domain.Menu;
-import domain.Order;
-import domain.OrderItem;
-import domain.Restaurant;
+import domain.*;
+import observer.CustomerNotificationService;
+import payment.PaymentResult;
+import payment.PaymentService;
+import pricing.*;
 import repository.DriverRepository;
 import repository.MenuRepository;
 import repository.RestaurantRepository;
 import repository.UserRepository;
-import service.AuthService;
-import service.DeliveryAssignmentService;
-import service.MenuService;
-import service.OrderService;
-import service.RestaurantService;
-import observer.CustomerNotificationService;
-import strategy.NearestDriverStrategy;
-import payment.PaymentService;
-import payment.PaymentResult;
-import payment.PaymentStatus;
-import service.DeliveryCostService;
-import pricing.PricingStrategy;
-import pricing.NormalPricing;
-import pricing.PromotionalPricing;
-import pricing.ExpressDeliveryPricing;
-import pricing.PeakHourPricing;
-import service.RealTimeService;
+import service.*;
+import strategy.*;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
@@ -120,53 +108,64 @@ public class Main {
         // Enter Quantity
         System.out.print("Enter quantity for " + selectedItem.getName() + ": ");
         int quantity = scanner.nextInt();
-
-        // =========================
-        // Create Order
-        // =========================
-        OrderItem orderItem = new OrderItem(selectedItem, quantity);
         scanner.nextLine(); // Clear buffer
 
         System.out.print("Enter delivery address: ");
         String deliveryAddress = scanner.nextLine();
 
-        Order order = new Order(email, selectedRestaurant, deliveryAddress);
+        // =========================
+        // Sprint 5 - Order Types Choice (Polymorphism)
+        // =========================
+        System.out.println("\n--- Select Order Type (Sprint 5) ---");
+        System.out.println("1. Standard Order");
+        System.out.println("2. Express Order (Extra Fee)");
+        System.out.println("3. Scheduled Order (Future Delivery)");
+        System.out.print("Choice: ");
+        int orderTypeChoice = scanner.nextInt();
+        scanner.nextLine();
+
+        Order order;
+        switch (orderTypeChoice) {
+            case 2:
+                System.out.print("Enter Express Priority Fee ($): ");
+                double expressFee = scanner.nextDouble();
+                scanner.nextLine();
+                order = new ExpressOrder(email, selectedRestaurant, deliveryAddress, expressFee);
+                break;
+            case 3:
+                System.out.print("Enter hours from now for delivery: ");
+                int hours = scanner.nextInt();
+                scanner.nextLine();
+                order = new ScheduledOrder(email, selectedRestaurant, deliveryAddress, LocalDateTime.now().plusHours(hours));
+                break;
+            case 1:
+            default:
+                order = new StandardOrder(email, selectedRestaurant, deliveryAddress);
+                break;
+        }
+
+        OrderItem orderItem = new OrderItem(selectedItem, quantity);
         order.additems(orderItem);
 
-      /**  System.out.print("Enter delivery distance (km): ");
-        double distance = scanner.nextDouble();
-        scanner.nextLine(); // Clear buffer
-        DeliveryCostService deliveryCostService = new DeliveryCostService(distance);
-        double deliveryFee = deliveryCostService.calculateCost();
-        order.setDeliveryFee(deliveryFee);**/
-
-
         // =========================
-        // Sprint 4 - Pricing
+        // Sprint 4 & 5 - Pricing & Distance
         // =========================
 
-        System.out.print("Enter delivery distance (km): ");
+        System.out.print("\nEnter delivery distance (km): ");
         double distance = scanner.nextDouble();
         scanner.nextLine();
 
-        DeliveryCostService deliveryCostService =
-                new DeliveryCostService(distance);
-
+        DeliveryCostService deliveryCostService = new DeliveryCostService(distance);
         double baseDeliveryFee = deliveryCostService.calculateCost();
         double foodTotal = orderItem.getTotal();
 
         // Apply peak-hour pricing automatically
-        PeakHourPricing peakPricing =
-                new PeakHourPricing(new RealTimeService());
+        PeakHourPricing peakPricing = new PeakHourPricing(new RealTimeService());
+        double peakDeliveryFee = peakPricing.applyPricing(foodTotal + baseDeliveryFee, baseDeliveryFee);
 
-        double peakDeliveryFee = peakPricing.applyPricing(
-                foodTotal + baseDeliveryFee,
-                baseDeliveryFee
-        );
-
-        System.out.println("\n--- Delivery Options ---");
+        System.out.println("\n--- Delivery Pricing Options ---");
         System.out.println("1. Normal");
-        System.out.println("2. Express");
+        System.out.println("2. Express Pricing");
         System.out.println("3. Promotional");
 
         System.out.print("Choose pricing option: ");
@@ -176,57 +175,41 @@ public class Main {
         double finalDeliveryFee;
         double finalTotal;
 
-
         switch (pricingChoice) {
             case 1: {
                 finalDeliveryFee = peakDeliveryFee;
-
                 PricingStrategy normalPricing = new NormalPricing();
-                finalTotal = normalPricing.applyPricing(
-                        foodTotal + finalDeliveryFee,
-                        finalDeliveryFee
-                );
+                finalTotal = normalPricing.applyPricing(foodTotal + finalDeliveryFee, finalDeliveryFee);
                 break;
             }
-
             case 2: {
-                PricingStrategy expressPricing =
-                        new ExpressDeliveryPricing();
-
+                PricingStrategy expressPricing = new ExpressDeliveryPricing();
                 finalDeliveryFee = expressPricing.applyPricing(foodTotal + peakDeliveryFee, peakDeliveryFee);
-
                 finalTotal = foodTotal + finalDeliveryFee;
                 break;
             }
-
-
             case 3: {
-                PricingStrategy promotionalPricing =
-                        new PromotionalPricing();
-
+                PricingStrategy promotionalPricing = new PromotionalPricing();
                 finalDeliveryFee = peakDeliveryFee;
-
-                finalTotal = promotionalPricing.applyPricing(
-                        foodTotal + finalDeliveryFee,
-                        finalDeliveryFee
-                );
+                finalTotal = promotionalPricing.applyPricing(foodTotal + finalDeliveryFee, finalDeliveryFee);
 
                 if (foodTotal > 100.0) {
-                    System.out.println("Congratulations! You received a 40% discount.");
+                    System.out.println("Congratulations! You received a discount.");
                 } else {
-                    System.out.println(
-                            "Your food total does not qualify for the discount."
-                    );
+                    System.out.println("Your food total does not qualify for the discount.");
                 }
-
                 break;
             }
-
-
             default:
                 System.out.println("Invalid pricing option.");
                 scanner.close();
                 return;
+        }
+
+        // Add Sprint 5 Express Fee if applicable
+        if (order instanceof ExpressOrder) {
+            finalDeliveryFee += ((ExpressOrder) order).getExpressFee();
+            finalTotal += ((ExpressOrder) order).getExpressFee();
         }
 
         // Save the final delivery fee in the order
@@ -235,12 +218,6 @@ public class Main {
         System.out.printf("%nFood Total: $%.2f%n", foodTotal);
         System.out.printf("Delivery Fee: $%.2f%n", finalDeliveryFee);
         System.out.printf("Final Total: $%.2f%n", finalTotal);
-
-
-
-
-
-
 
         // =========================
         // Validate Order
@@ -253,12 +230,13 @@ public class Main {
             isOrderValid = true;
 
             System.out.println("\nOrder is valid!");
+            System.out.println("Order Type: " + order.getClass().getSimpleName());
             System.out.println("Item: " + selectedItem.getName());
             System.out.println("Quantity: " + quantity);
             System.out.println("Food Total: $" + orderItem.getTotal());
             System.out.println("Delivery Distance: " + distance + " km");
             System.out.println("Delivery Fee: $" + order.getDeliveryFee());
-            System.out.println("Final Total: $" +  finalTotal);
+            System.out.println("Final Total: $" + finalTotal);
             System.out.println("Status: " + order.getStatus());
 
         } catch (IllegalArgumentException e) {
@@ -277,136 +255,107 @@ public class Main {
                     orderService.cancelOrder();
                     System.out.println("Order cancelled successfully.");
                     System.out.println("Status: " + order.getStatus());
-                    isOrderValid = false; // تم إلغاء الطلب
+                    isOrderValid = false;
                 } catch (IllegalArgumentException e) {
                     System.out.println("Cannot cancel order: " + e.getMessage());
                 }
             }
         }
 
-
         // =========================
-        // Sprint 4 - Cash Payment
+        // Cash Payment
         // =========================
-       /** boolean paymentSuccessful = false;
-
-        if (isOrderValid && order.getStatus() != domain.OrderStatus.CANCELLED) {
-
-            System.out.println("\n--- Cash Payment ---");
-
-            // Display the amount that the customer needs to pay
-            double total = order.calculateTotal();
-            System.out.printf("Total amount: $%.2f%n", total);
-
-            // Read the amount paid by the customer
-            System.out.print("Enter cash amount: $");
-            double amountPaid = scanner.nextDouble();
-
-            // Process the payment
-            PaymentService paymentService = new PaymentService();
-            PaymentResult paymentResult =
-                    paymentService.processPayment(order, amountPaid);
-
-            if (paymentResult.getSuccess()) {
-                paymentSuccessful = true;
-
-                System.out.println("Payment successful!");
-                System.out.printf(
-                        "Change: $%.2f%n",
-                        paymentResult.getChange()
-                );
-            } else {
-                System.out.println("Payment failed! Insufficient or invalid amount.");
-            }
-
-            System.out.println("Payment Status: " + order.getpaymentStatus());
-        }**/
-
-
-
-
-
-
-        // =========================
-        // Sprint 4 - Cash Payment
-        // =========================
-
         boolean paymentSuccessful = false;
 
-        if (isOrderValid
-                && order.getStatus() != domain.OrderStatus.CANCELLED) {
-
-            System.out.printf(
-                    "%nAmount to pay: $%.2f%n",
-                    finalTotal
-            );
-
+        if (isOrderValid && order.getStatus() != OrderStatus.CANCELLED) {
+            System.out.printf("%nAmount to pay: $%.2f%n", finalTotal);
             System.out.print("Enter cash amount: $");
             double amountPaid = scanner.nextDouble();
             scanner.nextLine();
 
             PaymentService paymentService = new PaymentService();
-
-            PaymentResult paymentResult =
-                    paymentService.processPayment(
-                            order,
-                            finalTotal,
-                            amountPaid
-                    );
+            PaymentResult paymentResult = paymentService.processPayment(order, finalTotal, amountPaid);
 
             if (paymentResult.getSuccess()) {
                 paymentSuccessful = true;
                 System.out.println("Payment successful!");
-                System.out.printf(
-                        "Change: $%.2f%n",
-                        paymentResult.getChange()
-                );
+                System.out.printf("Change: $%.2f%n", paymentResult.getChange());
             } else {
                 System.out.println("Payment failed!");
             }
 
-            System.out.println(
-                    "Payment Status: " + order.getpaymentStatus()
-            );
+            System.out.println("Payment Status: " + order.getpaymentStatus());
         }
 
-
-
-
-
-
-
         // =========================
-        // Driver Assignment & Real-time Notifications
+        // Sprint 5 - Driver Assignment & Strategy Policy Check
         // =========================
-        if (isOrderValid && paymentSuccessful && order.getStatus() != domain.OrderStatus.CANCELLED) {
+        if (isOrderValid && paymentSuccessful && order.getStatus() != OrderStatus.CANCELLED) {
             System.out.println("\n--- Driver Assignment & Order Tracking ---");
 
-            // 1. تسجيل الزبون في نظام الإشعارات (Observer Pattern)
             CustomerNotificationService notificationService = new CustomerNotificationService(order.getCustomerEmail());
             order.addObserver(notificationService);
 
-            // 2. تعيين السائق (النظام يحدد الاستراتيجية تلقائياً بناءً على معايير الطلب)
             DriverRepository driverRepository = new DriverRepository();
             DeliveryAssignmentService assignmentService = new DeliveryAssignmentService(driverRepository);
 
-            // شرط النظام: إذا كان إجمالي الطلب أكثر من 50$ يختار أسرع سائق، وإلا يختار أقرب سائق
-            strategy.DriverSelectionStrategy strategy;
+            DriverSelectionStrategy selectionStrategy;
             if (order.calculateTotal() > 50.0) {
-                strategy = new strategy.FastestDriverStrategy();
+                selectionStrategy = new FastestDriverStrategy();
             } else {
-                strategy = new NearestDriverStrategy();
+                selectionStrategy = new NearestDriverStrategy();
             }
 
-            boolean driverAssigned = assignmentService.assignDriver(order, strategy);
+            boolean driverAssigned = assignmentService.assignDriver(order, selectionStrategy);
 
             if (driverAssigned) {
-                System.out.println("Assigned Driver Name: " + order.getAssignedDriver().getName());
+                Driver assignedDriver = order.getAssignedDriver();
+                System.out.println("Assigned Driver: " + assignedDriver.getName() + " (" + assignedDriver.getClass().getSimpleName() + ")");
 
-                // 3. إرسال إشعارات تغيير حالة الطلب
-                System.out.println("\n--- Order Updates ---");
-                order.setStatus(domain.OrderStatus.OUT_FOR_DELIVERY);
-                order.setStatus(domain.OrderStatus.DELIVERED);
+                // Sprint 5 Policy check verification using Dynamic Strategy Selection
+                DriverPolicyStrategy policyStrategy;
+                if (assignedDriver instanceof BicycleDriver) {
+                    policyStrategy = new BicyclePolicyStrategy();
+                } else if (assignedDriver instanceof ElectricVehicleDriver) {
+                    policyStrategy = new ElectricVehiclePolicyStrategy();
+                } else {
+                    policyStrategy = (d, dist) -> d.isAvailable();
+                }
+
+                boolean canDeliver = policyStrategy.canDeliver(assignedDriver, distance);
+
+                if (canDeliver) {
+                    System.out.println("Driver Policy Verification: PASSED");
+
+                    System.out.println("\n--- Order Updates ---");
+                    order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+                    order.setStatus(OrderStatus.DELIVERED);
+                } else {
+                    System.out.println("Driver Policy Verification: FAILED");
+
+                    // إرسال إشعار فشل التعيين تلقائياً (Observer Pattern)
+                    notificationService.update("Delivery assignment failed: Selected driver ("
+                            + assignedDriver.getName() + ") cannot cover " + distance + " km with current policy limits.");
+
+                    System.out.println("[Notice] Selected driver cannot cover this delivery distance (" + distance + " km) with their current vehicle limits.");
+
+                    System.out.print("\nDo you want to re-assign a Car Driver or Cancel Order? (1: Re-assign Car Driver, 2: Cancel Order): ");
+                    int choice = scanner.nextInt();
+
+                    if (choice == 1) {
+                        Driver carDriver = new CarDriver("Tariq (Car Driver)", null, "Available", 1.0, 5.0);
+                        order.assignDriver(carDriver);
+                        System.out.println("New Assigned Driver: " + carDriver.getName() + " (CarDriver)");
+                        System.out.println("Driver Policy Verification: PASSED");
+
+                        System.out.println("\n--- Order Updates ---");
+                        order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+                        order.setStatus(OrderStatus.DELIVERED);
+                    } else {
+                        order.setStatus(OrderStatus.CANCELLED);
+                        System.out.println("\nOrder has been CANCELLED. Refund of $" + finalTotal + " processed.");
+                    }
+                }
             }
         }
 

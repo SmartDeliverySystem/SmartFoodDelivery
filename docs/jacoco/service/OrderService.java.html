@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery</a> &gt; <a href="index.source.html" class="el_package">service</a> &gt; <span class="el_source">OrderService.java</span></div><h1>OrderService.java</h1><pre class="source lang-java linenums">package service;
+import domain.Order;
+import domain.OrderItem;
+import domain.OrderStatus;
+import domain.Restaurant;
+
+import static domain.OrderStatus.CANCELLED;
+import static domain.OrderStatus.PENDING;
+
+
+public class OrderService
+{
+
+   private Order order;
+    private Restaurant restaurant;
+    private String deliveryAddress;
+
+    private static final double MIN_ORDER_VALUE = 10.0;
+
+<span class="fc" id="L20">    public OrderService(Order order, Restaurant restaurant, String deliveryAddress) {</span>
+<span class="fc" id="L21">        this.order = order;</span>
+<span class="fc" id="L22">        this.restaurant = restaurant;</span>
+<span class="fc" id="L23">        this.deliveryAddress = deliveryAddress;</span>
+<span class="fc" id="L24">    }</span>
+
+    public Order checkOrder()
+    {
+
+        // 1. Check if restaurant is open
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (!restaurant.isOpen())</span>
+        {
+<span class="fc" id="L32">            throw new IllegalArgumentException(&quot;The restaurant is closed&quot;);</span>
+        }
+        // 2. Check if order is empty
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">        if (order.getItems() == null || order.getItems().isEmpty()) {</span>
+<span class="fc" id="L36">            throw new IllegalArgumentException(&quot;Order cannot be empty&quot;);</span>
+        }
+
+        // 3. Check quantity and availability
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (OrderItem item : order.getItems()) {</span>
+
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (item.getQuantity() &lt;= 0) {</span>
+<span class="fc" id="L43">                throw new IllegalArgumentException(</span>
+                        &quot;Invalid quantity for &quot;
+<span class="fc" id="L45">                                + item.getMenuItem().getName());</span>
+            }
+
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (!item.getMenuItem().isAvailable()) {</span>
+<span class="nc" id="L49">                throw new IllegalArgumentException(</span>
+<span class="nc" id="L50">                        item.getMenuItem().getName()</span>
+                                + &quot; is not available&quot;);
+            }
+<span class="fc" id="L53">        }</span>
+
+        // 4. Check delivery address
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        if (deliveryAddress == null || deliveryAddress.trim().isEmpty())</span>
+        {
+<span class="fc" id="L58">            throw new IllegalArgumentException(&quot;Invalid delivery address&quot;);</span>
+        }
+<span class="fc" id="L60">        String addressZone = deliveryAddress.split(&quot;,&quot;, 2)[0].trim();</span>
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (!addressZone.equalsIgnoreCase(restaurant.getdeliveryZone().trim())) {</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(</span>
+                    &quot;Delivery address is outside the delivery zone&quot;
+            );
+        }
+        // 5. Check minimum order value
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (order.calculateTotal() &lt; MIN_ORDER_VALUE)</span>
+        {
+<span class="nc" id="L70">            throw new IllegalArgumentException(</span>
+                    &quot;Order total is below minimum value&quot;);
+        }
+<span class="fc" id="L73">        return order;</span>
+    }
+    public void cancelOrder()
+    {
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">       if(order.getStatus()==OrderStatus.PENDING)</span>
+       {
+<span class="fc" id="L79"> order.setStatus(CANCELLED);</span>
+       }
+       else
+<span class="nc" id="L82">           throw new IllegalArgumentException(&quot;Cancellation is not permitted&quot;);</span>
+<span class="fc" id="L83">    }</span>
+   public void UpdateStatus(Order order,OrderStatus newStatus)
+    {
+<span class="fc" id="L86">        OrderStatus current =order.getStatus();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if(current==OrderStatus.DELIVERED)</span>
+        {
+<span class="fc" id="L89">            throw new IllegalArgumentException(&quot;Delivered orders cannot be modified&quot;);</span>
+        }
+<span class="fc" id="L91">        boolean validTransition=false;</span>
+
+<span class="pc bpc" id="L93" title="4 of 6 branches missed.">        switch(current)</span>
+        {
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            case PENDING : if(newStatus==OrderStatus.CONFIRMED) validTransition = true;</span>
+               break;
+
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            case CONFIRMED : if(newStatus==OrderStatus.PREPARING) validTransition = true;</span>
+                   break;
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            case PREPARING : if(newStatus==OrderStatus.READY) validTransition = true ;</span>
+                    break;
+
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            case READY : if(newStatus==OrderStatus.OUT_FOR_DELIVERY) validTransition = true;</span>
+                break;
+<span class="nc bnc" id="L105" title="All 2 branches missed.">            case OUT_FOR_DELIVERY : if(newStatus==OrderStatus.DELIVERED) validTransition = true;</span>
+                     break;
+
+<span class="nc" id="L108">            default:   validTransition = false;</span>
+        }
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (!validTransition) {</span>
+<span class="fc" id="L111">            throw new IllegalArgumentException(</span>
+                    &quot;Cannot change status from &quot; + current + &quot; to &quot; + newStatus
+            );
+        }
+<span class="fc" id="L115">        order.setStatus(newStatus);</span>
+<span class="fc" id="L116">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

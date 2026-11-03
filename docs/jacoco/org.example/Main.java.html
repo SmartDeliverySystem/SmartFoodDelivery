@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery</a> &gt; <a href="index.source.html" class="el_package">org.example</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">package org.example;
+
+import domain.*;
+import observer.CustomerNotificationService;
+import payment.PaymentResult;
+import payment.PaymentService;
+import pricing.*;
+import repository.DriverRepository;
+import repository.MenuRepository;
+import repository.RestaurantRepository;
+import repository.UserRepository;
+import service.*;
+import strategy.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Scanner;
+
+<span class="nc" id="L19">public class Main {</span>
+
+    public static void main(String[] args) {
+
+<span class="nc" id="L23">        Scanner scanner = new Scanner(System.in);</span>
+
+        // Initialize repositories
+<span class="nc" id="L26">        UserRepository userRepository = new UserRepository();</span>
+<span class="nc" id="L27">        RestaurantRepository restaurantRepository = new RestaurantRepository();</span>
+<span class="nc" id="L28">        MenuRepository menuRepository = new MenuRepository();</span>
+
+        // Initialize services
+<span class="nc" id="L31">        AuthService authService = new AuthService(userRepository);</span>
+<span class="nc" id="L32">        RestaurantService restaurantService = new RestaurantService(restaurantRepository);</span>
+<span class="nc" id="L33">        MenuService menuService = new MenuService(menuRepository);</span>
+
+<span class="nc" id="L35">        System.out.println(&quot;=== Smart Food Delivery System ===&quot;);</span>
+
+        // =========================
+        // User Authentication
+        // =========================
+<span class="nc" id="L40">        System.out.println(&quot;\n--- User Login ---&quot;);</span>
+
+<span class="nc" id="L42">        System.out.print(&quot;Enter Email: &quot;);</span>
+<span class="nc" id="L43">        String email = scanner.nextLine();</span>
+
+<span class="nc" id="L45">        System.out.print(&quot;Enter Password: &quot;);</span>
+<span class="nc" id="L46">        String password = scanner.nextLine();</span>
+
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (!authService.login(email, password)) {</span>
+<span class="nc" id="L49">            System.out.println(&quot;Login Failed!&quot;);</span>
+<span class="nc" id="L50">            scanner.close();</span>
+<span class="nc" id="L51">            return;</span>
+        }
+
+<span class="nc" id="L54">        System.out.println(&quot;Login Success!\n&quot;);</span>
+
+        // =========================
+        // Available Restaurants
+        // =========================
+<span class="nc" id="L59">        System.out.println(&quot;--- Available Open Restaurants ---&quot;);</span>
+
+<span class="nc" id="L61">        List&lt;Restaurant&gt; openRestaurants = restaurantService.getOpenRestaurants();</span>
+
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (openRestaurants.isEmpty()) {</span>
+<span class="nc" id="L64">            System.out.println(&quot;No open restaurants available.&quot;);</span>
+<span class="nc" id="L65">            scanner.close();</span>
+<span class="nc" id="L66">            return;</span>
+        }
+
+<span class="nc" id="L69">        int number = 1;</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        for (Restaurant restaurant : openRestaurants) {</span>
+<span class="nc" id="L71">            System.out.println(number + &quot;. &quot; + restaurant.getName());</span>
+<span class="nc" id="L72">            number++;</span>
+<span class="nc" id="L73">        }</span>
+
+<span class="nc" id="L75">        System.out.print(&quot;Choose restaurant: &quot;);</span>
+<span class="nc" id="L76">        int restaurantChoice = scanner.nextInt();</span>
+
+        // Get selected restaurant
+<span class="nc" id="L79">        Restaurant selectedRestaurant = openRestaurants.get(restaurantChoice - 1);</span>
+<span class="nc" id="L80">        System.out.println(&quot;\nYou selected: &quot; + selectedRestaurant.getName());</span>
+
+        // =========================
+        // Available Menu Items
+        // =========================
+<span class="nc" id="L85">        System.out.println(&quot;\n--- Available Menu Items ---&quot;);</span>
+
+<span class="nc" id="L87">        List&lt;Menu&gt; availableMenu = menuService.getAvailableMenuItems();</span>
+
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (availableMenu.isEmpty()) {</span>
+<span class="nc" id="L90">            System.out.println(&quot;No available items.&quot;);</span>
+<span class="nc" id="L91">            scanner.close();</span>
+<span class="nc" id="L92">            return;</span>
+        }
+
+<span class="nc" id="L95">        number = 1;</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        for (Menu item : availableMenu) {</span>
+<span class="nc" id="L97">            System.out.printf(&quot;%d. %s | Price: $%.2f%n&quot;, number, item.getName(), item.getPrice());</span>
+<span class="nc" id="L98">            number++;</span>
+<span class="nc" id="L99">        }</span>
+
+        // Choose Menu Item
+<span class="nc" id="L102">        System.out.print(&quot;Choose item: &quot;);</span>
+<span class="nc" id="L103">        int itemChoice = scanner.nextInt();</span>
+
+<span class="nc" id="L105">        Menu selectedItem = availableMenu.get(itemChoice - 1);</span>
+<span class="nc" id="L106">        System.out.println(&quot;You selected: &quot; + selectedItem.getName());</span>
+
+        // Enter Quantity
+<span class="nc" id="L109">        System.out.print(&quot;Enter quantity for &quot; + selectedItem.getName() + &quot;: &quot;);</span>
+<span class="nc" id="L110">        int quantity = scanner.nextInt();</span>
+<span class="nc" id="L111">        scanner.nextLine(); // Clear buffer</span>
+
+<span class="nc" id="L113">        System.out.print(&quot;Enter delivery address: &quot;);</span>
+<span class="nc" id="L114">        String deliveryAddress = scanner.nextLine();</span>
+
+        // =========================
+        // Sprint 5 - Order Types Choice (Polymorphism)
+        // =========================
+<span class="nc" id="L119">        System.out.println(&quot;\n--- Select Order Type (Sprint 5) ---&quot;);</span>
+<span class="nc" id="L120">        System.out.println(&quot;1. Standard Order&quot;);</span>
+<span class="nc" id="L121">        System.out.println(&quot;2. Express Order (Extra Fee)&quot;);</span>
+<span class="nc" id="L122">        System.out.println(&quot;3. Scheduled Order (Future Delivery)&quot;);</span>
+<span class="nc" id="L123">        System.out.print(&quot;Choice: &quot;);</span>
+<span class="nc" id="L124">        int orderTypeChoice = scanner.nextInt();</span>
+<span class="nc" id="L125">        scanner.nextLine();</span>
+
+        Order order;
+<span class="nc bnc" id="L128" title="All 3 branches missed.">        switch (orderTypeChoice) {</span>
+            case 2:
+<span class="nc" id="L130">                System.out.print(&quot;Enter Express Priority Fee ($): &quot;);</span>
+<span class="nc" id="L131">                double expressFee = scanner.nextDouble();</span>
+<span class="nc" id="L132">                scanner.nextLine();</span>
+<span class="nc" id="L133">                order = new ExpressOrder(email, selectedRestaurant, deliveryAddress, expressFee);</span>
+<span class="nc" id="L134">                break;</span>
+            case 3:
+<span class="nc" id="L136">                System.out.print(&quot;Enter hours from now for delivery: &quot;);</span>
+<span class="nc" id="L137">                int hours = scanner.nextInt();</span>
+<span class="nc" id="L138">                scanner.nextLine();</span>
+<span class="nc" id="L139">                order = new ScheduledOrder(email, selectedRestaurant, deliveryAddress, LocalDateTime.now().plusHours(hours));</span>
+<span class="nc" id="L140">                break;</span>
+            case 1:
+            default:
+<span class="nc" id="L143">                order = new StandardOrder(email, selectedRestaurant, deliveryAddress);</span>
+                break;
+        }
+
+<span class="nc" id="L147">        OrderItem orderItem = new OrderItem(selectedItem, quantity);</span>
+<span class="nc" id="L148">        order.additems(orderItem);</span>
+
+        // =========================
+        // Sprint 4 &amp; 5 - Pricing &amp; Distance
+        // =========================
+
+<span class="nc" id="L154">        System.out.print(&quot;\nEnter delivery distance (km): &quot;);</span>
+<span class="nc" id="L155">        double distance = scanner.nextDouble();</span>
+<span class="nc" id="L156">        scanner.nextLine();</span>
+
+<span class="nc" id="L158">        DeliveryCostService deliveryCostService = new DeliveryCostService(distance);</span>
+<span class="nc" id="L159">        double baseDeliveryFee = deliveryCostService.calculateCost();</span>
+<span class="nc" id="L160">        double foodTotal = orderItem.getTotal();</span>
+
+        // Apply peak-hour pricing automatically
+<span class="nc" id="L163">        PeakHourPricing peakPricing = new PeakHourPricing(new RealTimeService());</span>
+<span class="nc" id="L164">        double peakDeliveryFee = peakPricing.applyPricing(foodTotal + baseDeliveryFee, baseDeliveryFee);</span>
+
+<span class="nc" id="L166">        System.out.println(&quot;\n--- Delivery Pricing Options ---&quot;);</span>
+<span class="nc" id="L167">        System.out.println(&quot;1. Normal&quot;);</span>
+<span class="nc" id="L168">        System.out.println(&quot;2. Express Pricing&quot;);</span>
+<span class="nc" id="L169">        System.out.println(&quot;3. Promotional&quot;);</span>
+
+<span class="nc" id="L171">        System.out.print(&quot;Choose pricing option: &quot;);</span>
+<span class="nc" id="L172">        int pricingChoice = scanner.nextInt();</span>
+<span class="nc" id="L173">        scanner.nextLine();</span>
+
+        double finalDeliveryFee;
+        double finalTotal;
+
+<span class="nc bnc" id="L178" title="All 4 branches missed.">        switch (pricingChoice) {</span>
+            case 1: {
+<span class="nc" id="L180">                finalDeliveryFee = peakDeliveryFee;</span>
+<span class="nc" id="L181">                PricingStrategy normalPricing = new NormalPricing();</span>
+<span class="nc" id="L182">                finalTotal = normalPricing.applyPricing(foodTotal + finalDeliveryFee, finalDeliveryFee);</span>
+<span class="nc" id="L183">                break;</span>
+            }
+            case 2: {
+<span class="nc" id="L186">                PricingStrategy expressPricing = new ExpressDeliveryPricing();</span>
+<span class="nc" id="L187">                finalDeliveryFee = expressPricing.applyPricing(foodTotal + peakDeliveryFee, peakDeliveryFee);</span>
+<span class="nc" id="L188">                finalTotal = foodTotal + finalDeliveryFee;</span>
+<span class="nc" id="L189">                break;</span>
+            }
+            case 3: {
+<span class="nc" id="L192">                PricingStrategy promotionalPricing = new PromotionalPricing();</span>
+<span class="nc" id="L193">                finalDeliveryFee = peakDeliveryFee;</span>
+<span class="nc" id="L194">                finalTotal = promotionalPricing.applyPricing(foodTotal + finalDeliveryFee, finalDeliveryFee);</span>
+
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                if (foodTotal &gt; 100.0) {</span>
+<span class="nc" id="L197">                    System.out.println(&quot;Congratulations! You received a discount.&quot;);</span>
+                } else {
+<span class="nc" id="L199">                    System.out.println(&quot;Your food total does not qualify for the discount.&quot;);</span>
+                }
+<span class="nc" id="L201">                break;</span>
+            }
+            default:
+<span class="nc" id="L204">                System.out.println(&quot;Invalid pricing option.&quot;);</span>
+<span class="nc" id="L205">                scanner.close();</span>
+<span class="nc" id="L206">                return;</span>
+        }
+
+        // Add Sprint 5 Express Fee if applicable
+<span class="nc bnc" id="L210" title="All 2 branches missed.">        if (order instanceof ExpressOrder) {</span>
+<span class="nc" id="L211">            finalDeliveryFee += ((ExpressOrder) order).getExpressFee();</span>
+<span class="nc" id="L212">            finalTotal += ((ExpressOrder) order).getExpressFee();</span>
+        }
+
+        // Save the final delivery fee in the order
+<span class="nc" id="L216">        order.setDeliveryFee(finalDeliveryFee);</span>
+
+<span class="nc" id="L218">        System.out.printf(&quot;%nFood Total: $%.2f%n&quot;, foodTotal);</span>
+<span class="nc" id="L219">        System.out.printf(&quot;Delivery Fee: $%.2f%n&quot;, finalDeliveryFee);</span>
+<span class="nc" id="L220">        System.out.printf(&quot;Final Total: $%.2f%n&quot;, finalTotal);</span>
+
+        // =========================
+        // Validate Order
+        // =========================
+<span class="nc" id="L225">        OrderService orderService = new OrderService(order, selectedRestaurant, deliveryAddress);</span>
+<span class="nc" id="L226">        boolean isOrderValid = false;</span>
+
+        try {
+<span class="nc" id="L229">            orderService.checkOrder();</span>
+<span class="nc" id="L230">            isOrderValid = true;</span>
+
+<span class="nc" id="L232">            System.out.println(&quot;\nOrder is valid!&quot;);</span>
+<span class="nc" id="L233">            System.out.println(&quot;Order Type: &quot; + order.getClass().getSimpleName());</span>
+<span class="nc" id="L234">            System.out.println(&quot;Item: &quot; + selectedItem.getName());</span>
+<span class="nc" id="L235">            System.out.println(&quot;Quantity: &quot; + quantity);</span>
+<span class="nc" id="L236">            System.out.println(&quot;Food Total: $&quot; + orderItem.getTotal());</span>
+<span class="nc" id="L237">            System.out.println(&quot;Delivery Distance: &quot; + distance + &quot; km&quot;);</span>
+<span class="nc" id="L238">            System.out.println(&quot;Delivery Fee: $&quot; + order.getDeliveryFee());</span>
+<span class="nc" id="L239">            System.out.println(&quot;Final Total: $&quot; + finalTotal);</span>
+<span class="nc" id="L240">            System.out.println(&quot;Status: &quot; + order.getStatus());</span>
+
+<span class="nc" id="L242">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L243">            System.out.println(&quot;\nOrder rejected: &quot; + e.getMessage());</span>
+<span class="nc" id="L244">        }</span>
+
+        // =========================
+        // Cancel Order Option
+        // =========================
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        if (isOrderValid) {</span>
+<span class="nc" id="L250">            System.out.print(&quot;\nDo you want to cancel the order? (yes/no): &quot;);</span>
+<span class="nc" id="L251">            String cancel = scanner.nextLine();</span>
+
+<span class="nc bnc" id="L253" title="All 2 branches missed.">            if (cancel.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+                try {
+<span class="nc" id="L255">                    orderService.cancelOrder();</span>
+<span class="nc" id="L256">                    System.out.println(&quot;Order cancelled successfully.&quot;);</span>
+<span class="nc" id="L257">                    System.out.println(&quot;Status: &quot; + order.getStatus());</span>
+<span class="nc" id="L258">                    isOrderValid = false;</span>
+<span class="nc" id="L259">                } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L260">                    System.out.println(&quot;Cannot cancel order: &quot; + e.getMessage());</span>
+<span class="nc" id="L261">                }</span>
+            }
+        }
+
+        // =========================
+        // Cash Payment
+        // =========================
+<span class="nc" id="L268">        boolean paymentSuccessful = false;</span>
+
+<span class="nc bnc" id="L270" title="All 4 branches missed.">        if (isOrderValid &amp;&amp; order.getStatus() != OrderStatus.CANCELLED) {</span>
+<span class="nc" id="L271">            System.out.printf(&quot;%nAmount to pay: $%.2f%n&quot;, finalTotal);</span>
+<span class="nc" id="L272">            System.out.print(&quot;Enter cash amount: $&quot;);</span>
+<span class="nc" id="L273">            double amountPaid = scanner.nextDouble();</span>
+<span class="nc" id="L274">            scanner.nextLine();</span>
+
+<span class="nc" id="L276">            PaymentService paymentService = new PaymentService();</span>
+<span class="nc" id="L277">            PaymentResult paymentResult = paymentService.processPayment(order, finalTotal, amountPaid);</span>
+
+<span class="nc bnc" id="L279" title="All 2 branches missed.">            if (paymentResult.getSuccess()) {</span>
+<span class="nc" id="L280">                paymentSuccessful = true;</span>
+<span class="nc" id="L281">                System.out.println(&quot;Payment successful!&quot;);</span>
+<span class="nc" id="L282">                System.out.printf(&quot;Change: $%.2f%n&quot;, paymentResult.getChange());</span>
+            } else {
+<span class="nc" id="L284">                System.out.println(&quot;Payment failed!&quot;);</span>
+            }
+
+<span class="nc" id="L287">            System.out.println(&quot;Payment Status: &quot; + order.getpaymentStatus());</span>
+        }
+
+        // =========================
+        // Sprint 5 - Driver Assignment &amp; Strategy Policy Check
+        // =========================
+<span class="nc bnc" id="L293" title="All 6 branches missed.">        if (isOrderValid &amp;&amp; paymentSuccessful &amp;&amp; order.getStatus() != OrderStatus.CANCELLED) {</span>
+<span class="nc" id="L294">            System.out.println(&quot;\n--- Driver Assignment &amp; Order Tracking ---&quot;);</span>
+
+<span class="nc" id="L296">            CustomerNotificationService notificationService = new CustomerNotificationService(order.getCustomerEmail());</span>
+<span class="nc" id="L297">            order.addObserver(notificationService);</span>
+
+<span class="nc" id="L299">            DriverRepository driverRepository = new DriverRepository();</span>
+<span class="nc" id="L300">            DeliveryAssignmentService assignmentService = new DeliveryAssignmentService(driverRepository);</span>
+
+            DriverSelectionStrategy selectionStrategy;
+<span class="nc bnc" id="L303" title="All 2 branches missed.">            if (order.calculateTotal() &gt; 50.0) {</span>
+<span class="nc" id="L304">                selectionStrategy = new FastestDriverStrategy();</span>
+            } else {
+<span class="nc" id="L306">                selectionStrategy = new NearestDriverStrategy();</span>
+            }
+
+<span class="nc" id="L309">            boolean driverAssigned = assignmentService.assignDriver(order, selectionStrategy);</span>
+
+<span class="nc bnc" id="L311" title="All 2 branches missed.">            if (driverAssigned) {</span>
+<span class="nc" id="L312">                Driver assignedDriver = order.getAssignedDriver();</span>
+<span class="nc" id="L313">                System.out.println(&quot;Assigned Driver: &quot; + assignedDriver.getName() + &quot; (&quot; + assignedDriver.getClass().getSimpleName() + &quot;)&quot;);</span>
+
+                // Sprint 5 Policy check verification using Dynamic Strategy Selection
+                DriverPolicyStrategy policyStrategy;
+<span class="nc bnc" id="L317" title="All 2 branches missed.">                if (assignedDriver instanceof BicycleDriver) {</span>
+<span class="nc" id="L318">                    policyStrategy = new BicyclePolicyStrategy();</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">                } else if (assignedDriver instanceof ElectricVehicleDriver) {</span>
+<span class="nc" id="L320">                    policyStrategy = new ElectricVehiclePolicyStrategy();</span>
+                } else {
+<span class="nc" id="L322">                    policyStrategy = (d, dist) -&gt; d.isAvailable();</span>
+                }
+
+<span class="nc" id="L325">                boolean canDeliver = policyStrategy.canDeliver(assignedDriver, distance);</span>
+
+<span class="nc bnc" id="L327" title="All 2 branches missed.">                if (canDeliver) {</span>
+<span class="nc" id="L328">                    System.out.println(&quot;Driver Policy Verification: PASSED&quot;);</span>
+
+<span class="nc" id="L330">                    System.out.println(&quot;\n--- Order Updates ---&quot;);</span>
+<span class="nc" id="L331">                    order.setStatus(OrderStatus.OUT_FOR_DELIVERY);</span>
+<span class="nc" id="L332">                    order.setStatus(OrderStatus.DELIVERED);</span>
+                } else {
+<span class="nc" id="L334">                    System.out.println(&quot;Driver Policy Verification: FAILED&quot;);</span>
+
+                    // إرسال إشعار فشل التعيين تلقائياً (Observer Pattern)
+<span class="nc" id="L337">                    notificationService.update(&quot;Delivery assignment failed: Selected driver (&quot;</span>
+<span class="nc" id="L338">                            + assignedDriver.getName() + &quot;) cannot cover &quot; + distance + &quot; km with current policy limits.&quot;);</span>
+
+<span class="nc" id="L340">                    System.out.println(&quot;[Notice] Selected driver cannot cover this delivery distance (&quot; + distance + &quot; km) with their current vehicle limits.&quot;);</span>
+
+<span class="nc" id="L342">                    System.out.print(&quot;\nDo you want to re-assign a Car Driver or Cancel Order? (1: Re-assign Car Driver, 2: Cancel Order): &quot;);</span>
+<span class="nc" id="L343">                    int choice = scanner.nextInt();</span>
+
+<span class="nc bnc" id="L345" title="All 2 branches missed.">                    if (choice == 1) {</span>
+<span class="nc" id="L346">                        Driver carDriver = new CarDriver(&quot;Tariq (Car Driver)&quot;, null, &quot;Available&quot;, 1.0, 5.0);</span>
+<span class="nc" id="L347">                        order.assignDriver(carDriver);</span>
+<span class="nc" id="L348">                        System.out.println(&quot;New Assigned Driver: &quot; + carDriver.getName() + &quot; (CarDriver)&quot;);</span>
+<span class="nc" id="L349">                        System.out.println(&quot;Driver Policy Verification: PASSED&quot;);</span>
+
+<span class="nc" id="L351">                        System.out.println(&quot;\n--- Order Updates ---&quot;);</span>
+<span class="nc" id="L352">                        order.setStatus(OrderStatus.OUT_FOR_DELIVERY);</span>
+<span class="nc" id="L353">                        order.setStatus(OrderStatus.DELIVERED);</span>
+<span class="nc" id="L354">                    } else {</span>
+<span class="nc" id="L355">                        order.setStatus(OrderStatus.CANCELLED);</span>
+<span class="nc" id="L356">                        System.out.println(&quot;\nOrder has been CANCELLED. Refund of $&quot; + finalTotal + &quot; processed.&quot;);</span>
+                    }
+                }
+            }
+        }
+
+<span class="nc" id="L362">        scanner.close();</span>
+<span class="nc" id="L363">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
