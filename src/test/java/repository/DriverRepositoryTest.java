@@ -13,6 +13,6 @@ class DriverRepositoryTest {
     void getAllDrivers() {
         DriverRepository driverRepository = new DriverRepository();
         List<Driver> actualDrivers = driverRepository.getAllDrivers();
-        assertEquals(3, actualDrivers.size());
+        assertEquals(4, actualDrivers.size());
     }
 }

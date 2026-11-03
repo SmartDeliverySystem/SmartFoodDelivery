@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Driver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Driver.java</span></div><h1>Driver.java</h1><pre class="source lang-java linenums">package domain;
+
+public class Driver {
+    private String name;
+    private Order order_assign;
+    private String status; // &quot;Available&quot; or &quot;Busy&quot;
+    private double distanceToPickup;
+    private double estimatedArrivalTime;
+
+<span class="fc" id="L10">    public Driver(String name, Order order_assign, String status, double distanceToPickup, double estimatedArrivalTime) {</span>
+<span class="fc" id="L11">        this.name = name;</span>
+<span class="fc" id="L12">        this.order_assign = order_assign;</span>
+<span class="fc" id="L13">        this.status = status;</span>
+<span class="fc" id="L14">        this.distanceToPickup = distanceToPickup;</span>
+<span class="fc" id="L15">        this.estimatedArrivalTime = estimatedArrivalTime;</span>
+<span class="fc" id="L16">    }</span>
+
+<span class="fc" id="L18">    public String getName() { return name; }</span>
+<span class="fc" id="L19">    public String get_status() { return status; }</span>
+<span class="fc" id="L20">    public void setStatus(String status) { this.status = status; }</span>
+<span class="fc" id="L21">    public double getDistanceToPickup() { return distanceToPickup; }</span>
+<span class="fc" id="L22">    public double getEstimatedArrivalTime() { return estimatedArrivalTime; }</span>
+<span class="fc" id="L23">    public boolean isAvailable() { return &quot;Available&quot;.equalsIgnoreCase(status); }</span>
+<span class="fc" id="L24">    public void setOrderAssign(Order order) { this.order_assign = order; }</span>
+    public Order getOrderAssign() {
+<span class="fc" id="L26">        return order_assign;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

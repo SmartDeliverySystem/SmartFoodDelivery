@@ -1,0 +1,1 @@
+memberSearchIndex = [{"p":"strategy","c":"BicyclePolicyStrategy","l":"BicyclePolicyStrategy()","u":"%3Cinit%3E()"},{"p":"strategy","c":"BicyclePolicyStrategy","l":"canDeliver(Driver, double)","u":"canDeliver(domain.Driver,double)"}];updateSearchResults();

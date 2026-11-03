@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerNotificationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SmartFoodDelivery</a> &gt; <a href="index.source.html" class="el_package">observer</a> &gt; <span class="el_source">CustomerNotificationService.java</span></div><h1>CustomerNotificationService.java</h1><pre class="source lang-java linenums">package observer;
+
+import service.EmailSender;
+
+public class CustomerNotificationService implements NotificationObserver {
+    private final String customerEmail;
+
+<span class="fc" id="L8">    public CustomerNotificationService(String customerEmail) {</span>
+<span class="fc" id="L9">        this.customerEmail = customerEmail;</span>
+<span class="fc" id="L10">    }</span>
+
+    @Override
+    public void update(String message) {
+        // 1. إشعار الكونسول
+<span class="fc" id="L15">        System.out.println(&quot;[CONSOLE NOTIFICATION] Notification sent to &quot; + customerEmail + &quot;: &quot; + message);</span>
+
+        // 2. إرسال إيميل حقيقي عبر Jakarta
+<span class="fc" id="L18">        String subject = &quot;Smart Food Delivery - Order Update&quot;;</span>
+<span class="fc" id="L19">        EmailSender.sendEmail(customerEmail, subject, message);</span>
+<span class="fc" id="L20">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

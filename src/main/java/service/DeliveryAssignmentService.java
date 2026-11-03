@@ -15,7 +15,7 @@ public class DeliveryAssignmentService {
     }
 
     public boolean assignDriver(Order order, DriverSelectionStrategy strategy) {
-        List<Driver> drivers = driverRepository.getAllDrivers();
+        List<Driver> drivers = driverRepository.getAvailableDrivers();
         Driver selectedDriver = strategy.selectDriver(drivers);
 
         if (selectedDriver != null && selectedDriver.isAvailable()) {
