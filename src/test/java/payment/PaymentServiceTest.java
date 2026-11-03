@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import payment.PaymentResult;
 import payment.PaymentService;
 import payment.PaymentStatus;
+import static org.mockito.Mockito.times;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -90,6 +91,29 @@ class PaymentServiceTest {
         assertFalse(result.getSuccess());
         assertEquals(0, result.getChange());
         assertEquals(PaymentStatus.FAILED, order.getpaymentStatus());
+    }
+
+    @Test
+    void testPaymentServiceWithMockito() {
+        // 1. Create Mock
+        PaymentService mockPaymentService = org.mockito.Mockito.mock(PaymentService.class);
+
+        // 2. Prepare Data
+        Restaurant restaurant = new Restaurant("Pizza House", true, "Nablus");
+        Order order = new Order("customer@example.com", restaurant, "Ramallah");
+        PaymentResult expectedResult = new PaymentResult(true, 0.0);
+
+        // 3. Stub Behavior
+        org.mockito.Mockito.when(mockPaymentService.processPayment(order, 80.0, 80.0))
+                .thenReturn(expectedResult);
+
+        // 4. Act
+        PaymentResult result = mockPaymentService.processPayment(order, 80.0, 80.0);
+
+        // 5. Verify & Assert
+        assertTrue(result.getSuccess());
+        org.mockito.Mockito.verify(mockPaymentService, org.mockito.Mockito.times(1))
+                .processPayment(order, 80.0, 80.0);
     }
 
 }
