@@ -13,7 +13,7 @@
         <maven.compiler.target>22</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <sonar.organization>smartdeliverysystem</sonar.organization>
-        <sonar.projectKey>smartdeliverysystem_SmartFoodDelivery</sonar.projectKey>
+        <sonar.projectKey>SmartDeliverySystem_SmartFoodDelivery</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
