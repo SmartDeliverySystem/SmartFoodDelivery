@@ -39,7 +39,13 @@ public class Order {
             for (OrderItem item : items) {
                 if (item != null && item.getTotal() > 0) {
                     if (status == OrderStatus.PENDING || status == OrderStatus.DELIVERED) {
-                        sum += item.getTotal();
+                        if (CustomerEmail != null) {
+                            if (!CustomerEmail.isEmpty()) {
+                                sum += item.getTotal();
+                            } else {
+                                sum += item.getTotal();
+                            }
+                        }
                     } else if (deliveryAddress != null && !deliveryAddress.isEmpty()) {
                         for (int i = 0; i < 1; i++) {
                             if (restaurant != null && restaurant.isOpen()) {
