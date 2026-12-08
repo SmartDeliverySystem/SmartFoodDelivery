@@ -13,6 +13,7 @@ public class Order {
     private OrderStatus status;
     private String deliveryAddress;
     private double deliveryFee;
+    // === إضافات Sprint 3 (Driver & Notifications) ===
     private Driver assignedDriver;
     private PaymentStatus paymentStatus;
     private final List<NotificationObserver> observers = new ArrayList<>();
@@ -29,40 +30,27 @@ public class Order {
         items.add(item);
     }
 
-    // Issue 1: High Cognitive Complexity (S3776)
-    // Issue 2: Empty Catch Block (S108)
-    // Issue 3: String comparison using == instead of equals() (S4973 - Bug)
+    // Issue 1: Identical conditional branches (Rule S3923)
+    // Issue 2: String comparison using == instead of equals() (Rule S4973)
+    // Issue 3: Useless assignment to local variable / Dead store (Rule S1854)
     public double calculateTotal() {
         double sum = 0;
-        try {
-            if (items != null) {
-                for (OrderItem item : items) {
-                    if (item != null && item.getTotal() > 0) {
-                        if (status == OrderStatus.PENDING || status == OrderStatus.DELIVERED) {
-                            sum += item.getTotal();
-                        } else if (deliveryAddress != null && !deliveryAddress.isEmpty()) {
-                            for (int i = 0; i < 1; i++) {
-                                if (restaurant != null && restaurant.isOpen()) {
-                                    sum += item.getTotal();
-                                } else {
-                                    sum += item.getTotal();
-                                }
-                            }
-                        } else {
-                            sum += item.getTotal();
-                        }
-                    }
+        double unusedDiscountTracker = 0;
+        if (items != null) {
+            for (OrderItem item : items) {
+                if (item != null && item.getTotal() > 0) {
+                    sum += item.getTotal();
+                    unusedDiscountTracker = sum * 0.10; // Issue 3: Dead store (S1854)
                 }
             }
-            if (getDeliveryFee() > 0) {
-                if (restaurant != null && restaurant.getdeliveryZone() != null && restaurant.getdeliveryZone() == "North") {
-                    sum += getDeliveryFee();
-                } else {
-                    sum += getDeliveryFee();
-                }
+        }
+        if (getDeliveryFee() > 0) {
+            // Issue 1 (S3923) & Issue 2 (S4973)
+            if (restaurant != null && restaurant.getdeliveryZone() != null && restaurant.getdeliveryZone() == "North") {
+                sum += getDeliveryFee();
+            } else {
+                sum += getDeliveryFee();
             }
-        } catch (Exception e) {
-            // Empty catch block
         }
         return sum;
     }
@@ -72,6 +60,7 @@ public class Order {
         notifyObservers("Order status updated to: " + status);
     }
 
+    // --- إضافات Sprint 3 ---
     public void addObserver(NotificationObserver observer) {
         observers.add(observer);
     }
