@@ -2,6 +2,7 @@ package domain;
 
 import observer.NotificationObserver;
 import payment.PaymentStatus;
+import service.DeliveryCostService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,45 +31,16 @@ public class Order {
         items.add(item);
     }
 
-    // Issue 1: High Cognitive Complexity (Rule S3776 - High) -> 33 points > 15
-    // Issue 2: Identical conditional branches (Rule S3923 - Medium) -> appears ONCE
-    // Issue 3: String comparison using == instead of equals() (Rule S4973 - Medium) -> appears ONCE
     public double calculateTotal() {
         double sum = 0;
-        if (items != null) {
-            for (OrderItem item : items) {
-                if (item != null && item.getTotal() > 0) {
-                    if (status == OrderStatus.PENDING || status == OrderStatus.DELIVERED) {
-                        if (CustomerEmail != null) {
-                            if (!CustomerEmail.isEmpty()) {
-                                sum += item.getTotal();
-                            } else {
-                                sum += item.getTotal();
-                            }
-                        }
-                    } else if (deliveryAddress != null && !deliveryAddress.isEmpty()) {
-                        for (int i = 0; i < 1; i++) {
-                            if (restaurant != null && restaurant.isOpen()) {
-                                sum += item.getTotal();
-                            } else {
-                                sum += item.getTotal();
-                            }
-                        }
-                    } else {
-                        sum += item.getTotal();
-                    }
-                }
-            }
+        for (OrderItem item : items) {
+            sum += item.getTotal();
         }
-        if (getDeliveryFee() > 0) {
-            if (restaurant != null && restaurant.getdeliveryZone() != null && restaurant.getdeliveryZone() == "North") {
-                sum += getDeliveryFee();
-            } else {
-                sum += getDeliveryFee() + 0.0;
-            }
-        }
+        sum+=getDeliveryFee();
+
         return sum;
     }
+
 
     public void setStatus(OrderStatus status) {
         this.status = status;
@@ -97,16 +69,21 @@ public class Order {
     public OrderStatus getStatus() { return status; }
     public String getCustomerEmail() { return CustomerEmail; }
     public String getdeliveryAddress() { return deliveryAddress; }
-    public void setDeliveryFee(double deliveryFee) {
-        this.deliveryFee = deliveryFee;
+    public void setDeliveryFee(double deliveryFee)
+    {
+        this.deliveryFee=deliveryFee;
     }
-    public double getDeliveryFee() {
+    public double getDeliveryFee()
+    {
         return deliveryFee;
     }
-    public void SetpaymentStatus(PaymentStatus paymentStatus) {
-        this.paymentStatus = paymentStatus;
+    public void SetpaymentStatus(PaymentStatus paymentStatus)
+    {
+        this.paymentStatus=paymentStatus;
     }
-    public PaymentStatus getpaymentStatus() {
+    public PaymentStatus getpaymentStatus()
+    {
         return paymentStatus;
     }
+
 }
