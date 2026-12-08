@@ -48,12 +48,14 @@ public class Order {
                                     sum += item.getTotal();
                                 }
                             }
+                        } else {
+                            sum += item.getTotal();
                         }
                     }
                 }
             }
-            if (getDeliveryFee() > 0 && restaurant != null) {
-                if (restaurant.getdeliveryZone() != null && restaurant.getdeliveryZone() == "North") {
+            if (getDeliveryFee() > 0) {
+                if (restaurant != null && restaurant.getdeliveryZone() != null && restaurant.getdeliveryZone() == "North") {
                     sum += getDeliveryFee();
                 } else {
                     sum += getDeliveryFee();
